@@ -10,12 +10,18 @@
     "format": "prettier --write --experimental-cli src/"
   },
   "dependencies": {
+    "@tailwindcss/vite": "^4.1.18",
     "vue": "^3.5.27",
-    "vue-router": "^4.6.4"
+    "vue-router": "^4.6.4",
+    "vuedraggable": "^4.1.0"
   },
   "devDependencies": {
     "@vitejs/plugin-vue": "^6.0.3",
+    "autoprefixer": "^10.4.24",
+    "daisyui": "^5.5.17",
+    "postcss": "^8.5.6",
     "prettier": "3.8.1",
+    "tailwindcss": "^4.1.18",
     "vite": "^7.3.1",
     "vite-plugin-vue-devtools": "^8.0.5"
   },
