@@ -4,10 +4,12 @@ import { RouterLink, RouterView } from 'vue-router'
 
 <template>
   <div class="navbar bg-base-100 shadow-sm">
-    <div class="navbar-start"></div>
-    <div class="navbar-center">
-      <a href="" class="text-2xl font-bold">uTasks</a>
+    <div class="navbar-start">
+      <a class="btn btn-ghost">
+        <img src="./assets/uTasks.svg" alt="Logo" class="w-10 h-10 object-contain" />
+      </a>
     </div>
+    <div class="navbar-center"></div>
     <div class="navbar-end">
       <div class="dropdown dropdown-end">
         <div tabindex="0" role="button" class="btn btn-ghost btn-circle avatar">
