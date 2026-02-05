@@ -1,14 +1,15 @@
 <script setup>
 import { ref, nextTick } from 'vue'
 
+//Component options
 defineOptions({
   inheritAttrs: false,
 })
 
-//Id of the list
+//Props definition
 const props = defineProps({
   id: { type: [String, Number], required: true },
-  save: { type: Function, required: true },
+  onSave: { type: Function, required: true },
 })
 //Model for the title
 const title = defineModel()

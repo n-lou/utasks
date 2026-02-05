@@ -4,21 +4,32 @@ import draggable from 'vuedraggable'
 import Card from '@/components/Card.vue'
 import InputLabel from '@/components/InputLabel.vue'
 
-const props = defineProps(['items', 'id'])
-
-const title = defineModel()
-const cards = ref(props.items)
+//Component options
+const props = defineProps({
+  id: { type: [String, Number], required: true },
+})
+//Model for the title
+const title = defineModel('title')
+//Model for the cards
+const cards = defineModel('cards')
 //Inject of the update function
-const save = inject('update')
+const onSave = inject('update')
+//Function to delete a card
+const onDelete = (index) => {
+  //TODO: Change to filter once we have IDs
+  cards.value.splice(index, 1)
+  //Call the save function
+  onSave(props.id)
+}
 </script>
 
 <template>
   <div class="card card-md bg-base-100 card-border border-base-300 w-80 min-h-fit">
     <div class="card-body">
-      <InputLabel v-model="title" :id="id" :save="save" />
+      <InputLabel v-model="title" :id="id" :onSave="onSave" />
       <draggable v-model="cards" tag="ul" group="cards" :animation="300" item-key="id">
-        <template #item="{ element: card }">
-          <Card :content="card" />
+        <template #item="{ element: card, index }">
+          <Card :content="card" :index="index" :onDelete="onDelete" />
         </template>
       </draggable>
     </div>
