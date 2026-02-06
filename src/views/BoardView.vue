@@ -29,13 +29,13 @@ const updateBoard = (boardId) => {
 }
 
 //Provide the update function to child components
-provide('update', updateList)
+provide('updateList', updateList)
 </script>
 
 <template>
   <div class="bg-base-100 text-base-content p-6">
     <div class="flex flex-col gap-3">
-      <InputLabel v-model="title" :id="id" :onSave="updateBoard" class="font-bold" />
+      <InputLabel v-model="title" :id="id" :save="updateBoard" class="font-bold" />
       <div class="divider"></div>
       <draggable
         v-model="lists"

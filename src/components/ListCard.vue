@@ -13,23 +13,23 @@ const title = defineModel('title')
 //Model for the cards
 const cards = defineModel('cards')
 //Inject of the update function
-const onSave = inject('update')
+const updateList = inject('updateList')
 //Function to delete a card
-const onDelete = (index) => {
+const deleteCard = (index) => {
   //TODO: Change to filter once we have IDs
   cards.value.splice(index, 1)
   //Call the save function
-  onSave(props.id)
+  updateList(props.id)
 }
 </script>
 
 <template>
   <div class="card card-md bg-base-100 card-border border-base-300 w-80 min-h-fit">
     <div class="card-body">
-      <InputLabel v-model="title" :id="id" :onSave="onSave" />
+      <InputLabel v-model="title" :id="id" :save="updateList" />
       <draggable v-model="cards" tag="ul" group="cards" :animation="300" item-key="id">
         <template #item="{ element: card, index }">
-          <Card :content="card" :index="index" :onDelete="onDelete" />
+          <Card :content="card" :index="index" :deleteCard="deleteCard" />
         </template>
       </draggable>
     </div>

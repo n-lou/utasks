@@ -5,7 +5,7 @@ import { CircleX } from 'lucide-vue-next'
 const props = defineProps({
   content: { type: String, required: true },
   index: { type: Number, required: true },
-  onDelete: { type: Function, required: true },
+  deleteCard: { type: Function, required: true },
 })
 </script>
 
@@ -14,7 +14,7 @@ const props = defineProps({
     <span class="cursor-default">{{ content }}</span>
     <button
       class="hover:text-error transition-colors p-0.5 rounded-full hover:bg-primary-content/10 text-base-100"
-      @click="onDelete(index)"
+      @click="deleteCard(index)"
     >
       <CircleX :size="16" />
     </button>

@@ -9,7 +9,7 @@ defineOptions({
 //Props definition
 const props = defineProps({
   id: { type: [String, Number], required: true },
-  onSave: { type: Function, required: true },
+  save: { type: Function, required: true },
 })
 //Model for the title
 const title = defineModel()
