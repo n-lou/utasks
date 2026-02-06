@@ -59,8 +59,8 @@ const stopEditing = () => {
     <div
       v-else
       @click="startEditing"
-      class="px-2 py-1 hover:input truncate"
-      :class="$attrs.class || 'font-semibold text-xl'"
+      class="text-xl px-2 py-1 hover:input truncate"
+      :class="[$attrs.class || 'font-semibold']"
     >
       {{ title }}
     </div>
