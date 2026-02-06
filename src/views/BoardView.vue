@@ -40,6 +40,7 @@ provide('updateList', updateList)
       <draggable
         v-model="lists"
         tag="div"
+        handle=".handle"
         group="columns"
         :animation="300"
         item-key="id"
