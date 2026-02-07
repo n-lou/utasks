@@ -35,7 +35,7 @@ provide('updateList', updateList)
 <template>
   <div class="bg-base-100 text-base-content p-6">
     <div class="flex flex-col gap-3">
-      <InputLabel v-model="title" :id="id" :save="updateBoard" class="font-bold" />
+      <InputLabel v-model="title" :id="id" :save="updateBoard" class="font-bold text-xl" />
       <div class="divider"></div>
       <draggable
         v-model="lists"
@@ -44,7 +44,7 @@ provide('updateList', updateList)
         group="columns"
         :animation="300"
         item-key="id"
-        class="flex flex-wrap gap-8 items-start justify-between"
+        class="flex flex-col gap-4 items-start justify-around"
       >
         <template #item="{ element: list }">
           <ListCard v-model:title="list.title" v-model:cards="list.meals" :id="list.id" />

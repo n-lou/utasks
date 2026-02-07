@@ -53,14 +53,14 @@ const stopEditing = () => {
       v-model="title"
       @blur="stopEditing"
       @keyup.enter="stopEditing"
-      class="input input-ghost text-xl focus:bg-base-200 p-0 px-2"
-      :class="[$attrs.class || 'font-semibold']"
+      class="input input-ghost focus:bg-base-200"
+      :class="[$attrs.class]"
     />
     <div
       v-else
       @click="startEditing"
-      class="text-xl px-2 py-1 hover:input truncate"
-      :class="[$attrs.class || 'font-semibold']"
+      class="px-2 py-1 hover:input truncate"
+      :class="[$attrs.class]"
     >
       {{ title }}
     </div>
