@@ -1,9 +1,12 @@
 <script setup>
-import { RouterLink, RouterView } from 'vue-router'
+import { Route } from 'lucide-vue-next'
+import { useRoute, RouterLink, RouterView } from 'vue-router'
+
+const route = useRoute()
 </script>
 
 <template>
-  <div class="navbar bg-base-100 shadow-sm">
+  <div v-if="!route.meta.hideNavbar" class="navbar bg-base-100 shadow-sm">
     <div class="navbar-start">
       <a class="">
         <img src="./assets/uTasks.svg" alt="Logo" class="w-10 h-10 object-contain" />
@@ -31,7 +34,7 @@ import { RouterLink, RouterView } from 'vue-router'
             </a>
           </li>
           <li><a>Settings</a></li>
-          <li><a>Logout</a></li>
+          <li><RouterLink :to="{ name: 'Login' }">Logout</RouterLink></li>
         </ul>
       </div>
     </div>
