@@ -5,7 +5,7 @@ import { RouterLink, RouterView } from 'vue-router'
 <template>
   <div class="navbar bg-base-100 shadow-sm">
     <div class="navbar-start">
-      <a class="btn btn-ghost">
+      <a class="">
         <img src="./assets/uTasks.svg" alt="Logo" class="w-10 h-10 object-contain" />
       </a>
     </div>

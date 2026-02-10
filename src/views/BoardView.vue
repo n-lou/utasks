@@ -1,6 +1,6 @@
 <script setup>
 import { ref, provide } from 'vue'
-import ListCard from '@/components/ListCard.vue'
+import List from '@/components/List.vue'
 import draggable from 'vuedraggable'
 import InputLabel from '@/components/InputLabel.vue'
 
@@ -12,7 +12,7 @@ const id = ref(1)
 //Temp lists data
 const lists = ref([
   { id: 1, title: 'Meals', meals: ['Pizza', 'Tacos'] },
-  { id: 2, title: 'Yucky Meals', meals: ['Broccoli', 'Soggy Cereal'] },
+  { id: 2, title: 'Yucky Meals', meals: ['Broccoli', 'Soggy'] },
   { id: 3, title: 'Desserts', meals: ['Ice Cream', 'Cake'] },
   { id: 4, title: 'Drinks', meals: ['Soda', 'Water'] },
   { id: 5, title: 'Snacks', meals: ['Chips', 'Fruit'] },
@@ -26,6 +26,18 @@ const updateList = (listId) => {
 //Function to update the board
 const updateBoard = (boardId) => {
   console.log('Board saved')
+}
+
+//Function to add a card
+const addList = () => {
+  lists.value.push({ id: 999, title: 'New List', meals: [] })
+  updateBoard(id)
+}
+
+//Function to delete a list
+const deleteList = (id) => {
+  lists.value = lists.value.filter((list) => list.id !== id)
+  updateBoard(id)
 }
 
 //Provide the update function to child components
@@ -47,9 +59,18 @@ provide('updateList', updateList)
         class="flex flex-col gap-4 items-start justify-around"
       >
         <template #item="{ element: list }">
-          <ListCard v-model:title="list.title" v-model:cards="list.meals" :id="list.id" />
+          <List
+            v-model:title="list.title"
+            v-model:cards="list.meals"
+            :id="list.id"
+            :deleteList="deleteList"
+          />
         </template>
       </draggable>
+
+      <div class="btn badge badge-dash badge-primary card-md py-4 w-full" @click="addList">
+        Add list
+      </div>
     </div>
   </div>
 </template>
