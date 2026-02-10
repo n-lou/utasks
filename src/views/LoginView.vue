@@ -10,9 +10,6 @@
       <label class="label">Username</label>
       <input type="text" class="input" placeholder="Username" />
 
-      <label class="label">Password</label>
-      <input type="password" class="input" placeholder="Password" />
-
       <button class="btn btn-neutral mt-4">Login</button>
       <p>
         New user? Click <RouterLink :to="{ name: 'SignUp' }" class="link">here</RouterLink> to sign
