@@ -42,22 +42,22 @@ const confirmDelete = () => {
   <div class="card card-md bg-base-100 card-border border-base-300 w-full">
     <div class="card-body">
       <div class="flex justify-between">
-        <InputLabel v-model="title" :id="id" :save="updateList" class="text-md font-semibold" />
-        <GripHorizontal class="handle" />
+        <InputLabel v-model="title" :id="id" :save="updateList" class="text-lg font-semibold" />
+        <GripHorizontal class="handle cursor-grab" />
       </div>
 
       <div class="md:hidden">Mobile UI</div>
 
-      <table class="hidden md:table">
+      <table class="hidden md:table md:table-fixed md:table-zebra">
         <thead>
           <tr>
-            <th></th>
-            <th></th>
-            <th>Task</th>
+            <th class="w-12"></th>
+            <th class="w-12"></th>
+            <th class="w-1/10">Task</th>
             <th>Description</th>
-            <th>Priority</th>
-            <th>Date due</th>
-            <th></th>
+            <th class="w-24">Priority</th>
+            <th class="w-42">Date due</th>
+            <th class="w-12"></th>
           </tr>
         </thead>
         <draggable

@@ -1,5 +1,6 @@
 <script setup>
 import { GripHorizontal, CircleX } from 'lucide-vue-next'
+import { ref } from 'vue'
 
 //Props definition
 const props = defineProps({
@@ -8,6 +9,8 @@ const props = defineProps({
 
 //Model for the title
 const content = defineModel('content')
+//Model for the date due
+const test = ref('2026-05-20')
 //Function to confirm the delete action
 const confirmDelete = () => {
   //TODO: Change to a modal once we have one
@@ -23,18 +26,20 @@ const saveCard = () => {
 
 <template>
   <tr>
-    <td>
-      <GripHorizontal :size="16" class="handle" />
+    <td class="w-px">
+      <GripHorizontal :size="16" class="handle cursor-grab" />
     </td>
-    <td>
-      <input type="checkbox" class="checkbox checkbox-primary" />
+    <td class="w-px">
+      <input type="checkbox" class="checkbox checkbox-primary" @change="saveCard" />
     </td>
-    <td>
+    <td class="w-1/8 break-words hover:bg-base-300 transition-colors" contenteditable="true">
       {{ content }}
     </td>
-    <td class="text-xs">Write comprehensive documentation for the project</td>
-    <td>
-      <select class="select select-sm w-fit appearance-none" @change="saveCard">
+    <td class="text-sm break-words hover:bg-base-300 transition-colors" contenteditable="true">
+      Write comprehensive documentation for the project
+    </td>
+    <td class="w-px">
+      <select class="select select-sm appearance-none" @change="saveCard">
         <option>1</option>
         <option>2</option>
         <option>3</option>
@@ -42,8 +47,10 @@ const saveCard = () => {
         <option>5</option>
       </select>
     </td>
-    <td>1/1/1</td>
-    <td>
+    <td class="w-px">
+      <input type="date" class="input" v-model="test" @change="saveCard" @keydown.prevent />
+    </td>
+    <td class="w-px">
       <button
         class="text-error p-0.5 rounded-full hover:bg-primary-content/10"
         @click="confirmDelete()"
