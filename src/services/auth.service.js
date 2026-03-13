@@ -1,28 +1,23 @@
+import { userStore } from '@/stores/userStore'
 import api from './api'
+import Cookies from 'js-cookie'
 
-export const authService = {
-  async register(username) {
-    const response = await api.post('/users/register', { username: username })
-    if (response.data.token) {
-      localStorage.setItem('user_token', response.data.token)
+export async function register(username) {
+  const body = { username: username }
+  try {
+    const response = await api.post('/users/register', body)
+
+    // If registration is successful, store the user data in the user store
+    if (response.data.success) {
+      userStore.setUser(response.data.data)
+      Cookies.set('id', response.data.data.id, { expires: 7, sameSite: 'strict', secure: false })
     }
     return response.data
-  },
-
-  async login(credentials) {
-    const response = await api.post(`/users/login/${id}`)
-    if (response.data.token) {
-      localStorage.setItem('user_token', response.data.token)
+  } catch (error) {
+    // Handle registration errors and return a user-friendly message
+    return {
+      success: false,
+      message: error.response?.data.errors[0].message || 'Registration failed. Please try again.',
     }
-    return response.data
-  },
-
-  logout() {
-    localStorage.removeItem('user_token')
-    window.location.href = '/login'
-  },
-
-  isAuthenticated() {
-    return !!localStorage.getItem('user_token')
-  },
+  }
 }

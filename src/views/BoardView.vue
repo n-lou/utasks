@@ -8,7 +8,6 @@ import InputLabel from '@/components/InputLabel.vue'
 const title = ref('My first board')
 //Board ID
 const id = ref(1)
-
 //Temp lists data
 const lists = ref([
   { id: 1, title: 'Meals', meals: ['Pizza', 'Tacos'] },
