@@ -27,9 +27,8 @@ const updateBoard = (boardId) => {
   console.log('Board saved')
 }
 
-//Function to add a card
 const addList = () => {
-  lists.value.push({ id: 999, title: 'New List', meals: [] })
+  props.lists.value.push({ id: 999, title: 'New List', meals: [] })
   updateBoard(id)
 }
 
@@ -48,6 +47,9 @@ provide('updateList', updateList)
     <div class="flex flex-col gap-3">
       <InputLabel v-model="title" :id="id" :save="updateBoard" class="font-bold text-xl" />
       <div class="divider"></div>
+      <div class="btn badge badge-dash badge-primary card-md py-4 w-full" @click="addList">
+        Add list
+      </div>
       <draggable
         v-model="lists"
         tag="div"
