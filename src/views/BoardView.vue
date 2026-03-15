@@ -126,7 +126,11 @@ const handleDeleteList = async (id) => {
             class="flex flex-col gap-4 items-start justify-around"
           >
             <template #item="{ element: list }">
-              <List v-model:title="list.name" :id="list.id" :handleDeleteList="handleDeleteList" />
+              <List
+                v-model:title="list.name"
+                :listId="list.id"
+                :handleDeleteList="handleDeleteList"
+              />
             </template>
           </draggable>
         </div>
