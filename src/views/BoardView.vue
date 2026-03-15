@@ -6,7 +6,7 @@ import InputLabel from '@/components/InputLabel.vue'
 import { onMounted } from 'vue'
 import { userStore } from '@/stores/userStore.js'
 
-import { getUserBoards, createBoard } from '@/services/boards.service.js'
+import { getUserBoards, createBoard, updateBoard, getBoard } from '@/services/boards.service.js'
 import { getBoardLists, createList, deleteList } from '@/services/lists.service.js'
 
 //Boards data
@@ -92,6 +92,28 @@ const handleDeleteList = async (id) => {
     console.error('Error deleting list:', response.message)
   }
 }
+
+//Function to update the board
+const handleUpdateBoard = async () => {
+  const response = await updateBoard(selectedBoard.value.id, selectedBoard.value)
+  if (response.success) {
+    await loadBoard()
+  } else {
+    //TODO: Show an error message in the UI
+    console.error('Error creating card:', response.message)
+  }
+}
+
+//Function to load the board
+const loadBoard = async () => {
+  const response = await getBoard(selectedBoard.value.id)
+  if (response.success) {
+    selectedBoard.value = response.data
+  } else {
+    //TODO: Show an error message in the UI
+    console.error('Error fetching list cards:', response.message)
+  }
+}
 </script>
 
 <template>
@@ -107,6 +129,7 @@ const handleDeleteList = async (id) => {
           <InputLabel
             v-model="selectedBoard.name"
             :id="selectedBoard.id"
+            :save="handleUpdateBoard"
             class="font-bold text-xl"
           />
           <div class="divider"></div>
@@ -126,11 +149,7 @@ const handleDeleteList = async (id) => {
             class="flex flex-col gap-4 items-start justify-around"
           >
             <template #item="{ element: list }">
-              <List
-                v-model:title="list.name"
-                :listId="list.id"
-                :handleDeleteList="handleDeleteList"
-              />
+              <List :list="list" :handleDeleteList="handleDeleteList" />
             </template>
           </draggable>
         </div>

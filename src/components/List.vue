@@ -6,15 +6,15 @@ import Card from '@/components/Card.vue'
 import InputLabel from '@/components/InputLabel.vue'
 
 import { getListCards, createCard, deleteCard } from '@/services/cards.service.js'
+import { getList, updateList } from '@/services/lists.service.js'
 import { onMounted } from 'vue'
 
 //Component options
 const props = defineProps({
-  listId: { type: [String, Number], required: true },
   handleDeleteList: { type: Function, required: true },
 })
-//Model for the title
-const title = defineModel('title')
+//Model for the list
+const list = defineModel('list')
 //Cards data
 const cards = ref()
 
@@ -24,7 +24,7 @@ onMounted(async () => {
 
 //Function to load the cards of the list
 const loadCards = async () => {
-  const response = await getListCards(props.listId)
+  const response = await getListCards(list.value.id)
   if (response.success) {
     cards.value = response.data
   } else {
@@ -41,7 +41,7 @@ const handleAddCard = async () => {
   const newCard = {
     title: 'New task',
     description: 'This is a new task',
-    listId: props.listId,
+    listId: list.value.id,
     dueDate: futureDate,
     priority: 1,
   }
@@ -68,8 +68,30 @@ const handleDeleteCard = async (id) => {
 //Function to confirm the delete action
 const confirmDelete = () => {
   //TODO: Change to a modal once we have one
-  if (confirm('Are you sure you want to delete "' + title.value + '"?')) {
-    props.handleDeleteList(props.listId)
+  if (confirm('Are you sure you want to delete "' + list.value.name + '"?')) {
+    props.handleDeleteList(list.value.id)
+  }
+}
+
+//Function to update the list
+const handleUpdateList = async () => {
+  const response = await updateList(list.value.id, list.value)
+  if (response.success) {
+    await loadList()
+  } else {
+    //TODO: Show an error message in the UI
+    console.error('Error creating card:', response.message)
+  }
+}
+
+//Function to load the list
+const loadList = async () => {
+  const response = await getList(list.value.id)
+  if (response.success) {
+    list.value = response.data
+  } else {
+    //TODO: Show an error message in the UI
+    console.error('Error fetching list cards:', response.message)
   }
 }
 </script>
@@ -78,7 +100,12 @@ const confirmDelete = () => {
   <div class="card card-md bg-base-100 card-border border-base-300 w-full">
     <div class="card-body">
       <div class="flex justify-between">
-        <InputLabel v-model="title" :id="listId" class="text-lg font-semibold" />
+        <InputLabel
+          v-model="list.name"
+          :id="list.id"
+          :save="handleUpdateList"
+          class="text-lg font-semibold"
+        />
         <GripHorizontal class="handle cursor-grab" />
       </div>
 
@@ -104,6 +131,7 @@ const confirmDelete = () => {
           :animation="300"
           item-key="id"
           class=""
+          @end="handleUpdateList"
         >
           <template #item="{ element: card }">
             <Card :card="card" :deleteCard="handleDeleteCard" />
