@@ -1,19 +1,19 @@
 import { reactive } from 'vue'
 
+//TO REMOVE
+const testId = '69b655c55f053bfa300e147a'
+
 export const userStore = reactive({
   userId: null,
-  username: null,
   isLoggedIn: false,
 
-  setUser(userData) {
-    this.userId = userData.id
-    this.username = userData.username
+  setUser(id) {
+    this.userId = id
     this.isLoggedIn = true
   },
 
   clearUser() {
     this.userId = null
-    this.username = null
     this.isLoggedIn = false
   },
 })

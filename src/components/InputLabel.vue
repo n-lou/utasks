@@ -9,7 +9,6 @@ defineOptions({
 //Props definition
 const props = defineProps({
   id: { type: [String, Number], required: true },
-  save: { type: Function, required: true },
 })
 //Model for the title
 const title = defineModel()
@@ -40,7 +39,6 @@ const stopEditing = () => {
   }
   //Call the save function
   else if (title.value.trim() !== originalTitle.trim()) {
-    props.save(props.id)
   }
 }
 </script>

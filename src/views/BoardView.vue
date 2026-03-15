@@ -1,76 +1,154 @@
 <script setup>
-import { ref, provide } from 'vue'
+import { ref } from 'vue'
 import List from '@/components/List.vue'
 import draggable from 'vuedraggable'
 import InputLabel from '@/components/InputLabel.vue'
+import { onMounted } from 'vue'
+import { userStore } from '@/stores/userStore.js'
 
-//Board title
-const title = ref('My first board')
-//Board ID
-const id = ref(1)
-//Temp lists data
-const lists = ref([
-  { id: 1, title: 'Meals', meals: ['Pizza', 'Tacos'] },
-  { id: 2, title: 'Yucky Meals', meals: ['Broccoli', 'Soggy'] },
-  { id: 3, title: 'Desserts', meals: ['Ice Cream', 'Cake'] },
-  { id: 4, title: 'Drinks', meals: ['Soda', 'Water'] },
-  { id: 5, title: 'Snacks', meals: ['Chips', 'Fruit'] },
-])
+import { getUserBoards, createBoard } from '@/services/boards.service.js'
+import { getBoardLists, createList, deleteList } from '@/services/lists.service.js'
 
-//Function to update a list
-const updateList = (listId) => {
-  console.log('List saved')
+//Boards data
+const boards = ref()
+//Lists data
+const lists = ref()
+//Selected board
+const selectedBoard = ref()
+//Loading state
+const isLoading = ref(true)
+
+onMounted(async () => {
+  await loadUserBoards()
+  await loadLists()
+  isLoading.value = false
+})
+
+//Function to load the user's boards
+const loadUserBoards = async () => {
+  const response = await getUserBoards(userStore.userId)
+  if (response.success) {
+    boards.value = response.data
+    if (boards.value.length > 0 && selectedBoard.value == null) {
+      selectedBoard.value = boards.value[0]
+    }
+  } else {
+    //TODO: Show an error message in the UI
+    console.error('Error fetching user boards:', response.message)
+  }
 }
 
-//Function to update the board
-const updateBoard = (boardId) => {
-  console.log('Board saved')
+//Function to load the lists of the selected board
+const loadLists = async () => {
+  if (selectedBoard.value != null) {
+    const response = await getBoardLists(selectedBoard.value.id)
+    if (response.success) {
+      lists.value = response.data
+    } else {
+      //TODO: Show an error message in the UI
+      console.error('Error fetching board lists:', response.message)
+    }
+  }
 }
 
-const addList = () => {
-  props.lists.value.push({ id: 999, title: 'New List', meals: [] })
-  updateBoard(id)
+//Function to create a new board
+const handleCreateBoard = async () => {
+  const newBoard = {
+    name: 'My new board',
+    description: 'This is a brand new board',
+    userId: userStore.userId,
+  }
+  const response = await createBoard(newBoard)
+  if (response.success) {
+    await loadUserBoards()
+  } else {
+    //TODO: Show an error message in the UI
+    console.error('Error creating board:', response.message)
+  }
+}
+
+//Function to create a new list
+const handleCreateList = async () => {
+  const newList = {
+    name: 'My new list',
+    boardId: selectedBoard.value.id,
+  }
+  const response = await createList(newList)
+  if (response.success) {
+    await loadLists()
+  } else {
+    //TODO: Show an error message in the UI
+    console.error('Error creating list:', response.message)
+  }
 }
 
 //Function to delete a list
-const deleteList = (id) => {
-  lists.value = lists.value.filter((list) => list.id !== id)
-  updateBoard(id)
+const handleDeleteList = async (id) => {
+  const response = await deleteList(id)
+  if (response.success) {
+    await loadLists()
+  } else {
+    //TODO: Show an error message in the UI
+    console.error('Error deleting list:', response.message)
+  }
 }
-
-//Provide the update function to child components
-provide('updateList', updateList)
 </script>
 
 <template>
   <div class="bg-base-100 text-base-content p-6">
-    <div class="flex flex-col gap-3">
-      <InputLabel v-model="title" :id="id" :save="updateBoard" class="font-bold text-xl" />
-      <div class="divider"></div>
-      <div class="btn badge badge-dash badge-primary card-md py-4 w-full" @click="addList">
-        Add list
-      </div>
-      <draggable
-        v-model="lists"
-        tag="div"
-        handle=".handle"
-        group="columns"
-        :animation="300"
-        item-key="id"
-        class="flex flex-col gap-4 items-start justify-around"
-      >
-        <template #item="{ element: list }">
-          <List
-            v-model:title="list.title"
-            v-model:cards="list.meals"
-            :id="list.id"
-            :deleteList="deleteList"
+    <div class="drawer">
+      <input id="my-drawer" type="checkbox" class="drawer-toggle" />
+      <div class="drawer-content">
+        <div class="flex w-full items-center justify-center" v-if="isLoading">
+          <span class="loading loading-ring loading-lg text-primary"></span>
+        </div>
+        <div v-else-if="boards?.length <= 0">No boards</div>
+        <div v-else class="flex flex-col gap-3">
+          <InputLabel
+            v-model="selectedBoard.name"
+            :id="selectedBoard.id"
+            class="font-bold text-xl"
           />
-        </template>
-      </draggable>
-
-      <div class="btn badge badge-dash badge-primary card-md py-4 w-full" @click="addList">
-        Add list
+          <div class="divider"></div>
+          <div
+            class="btn badge badge-dash badge-primary card-md py-4 w-full"
+            @click="handleCreateList"
+          >
+            Add list
+          </div>
+          <draggable
+            v-model="lists"
+            tag="div"
+            handle=".handle"
+            group="columns"
+            :animation="300"
+            item-key="id"
+            class="flex flex-col gap-4 items-start justify-around"
+          >
+            <template #item="{ element: list }">
+              <List v-model:title="list.name" :id="list.id" :handleDeleteList="handleDeleteList" />
+            </template>
+          </draggable>
+        </div>
+      </div>
+      <div class="drawer-side">
+        <label for="my-drawer" aria-label="close sidebar" class="drawer-overlay"></label>
+        <ul class="menu bg-base-200 min-h-full w-80 p-4">
+          <!-- Sidebar content here -->
+          <div v-for="(board, index) in boards" :key="index" class="">
+            <li>
+              <a>{{ board.name }}</a>
+            </li>
+          </div>
+          <li>
+            <div
+              class="btn badge badge-dash badge-primary card-md py-4 w-full"
+              @click="handleCreateBoard()"
+            >
+              Create a new board
+            </div>
+          </li>
+        </ul>
       </div>
     </div>
   </div>

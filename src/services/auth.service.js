@@ -9,8 +9,8 @@ export async function register(username) {
 
     // If registration is successful, store the user data in the user store
     if (response.data.success) {
-      userStore.setUser(response.data.data)
       Cookies.set('id', response.data.data.id, { expires: 7, sameSite: 'strict', secure: false })
+      userStore.setUser(response.data.data.id)
     }
     return response.data
   } catch (error) {

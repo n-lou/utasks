@@ -1,7 +1,7 @@
 <script setup>
 import { register } from '@/services/auth.service.js'
 import { ref } from 'vue'
-import router from '../router'
+import router from '@/router'
 
 const errorMessage = ref('')
 
