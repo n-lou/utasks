@@ -91,3 +91,11 @@ You can drag and drop the tasks and the lists to re-order them. Click and hold t
 I know that my LoginView.vue and RegisterView.vue pages are similar. It is just for now as the backend for the authentification is not implemented yet.
 
 I also save the user ID in the cookies. I know it isn't a good practice but it is only temporary, until we implement tokens.
+
+There is currently no checks for when the board title, list title or task name is under 3 characters. To be implemented.
+
+The custom text fields for the board title and description will also be updated.
+
+The mobile ui also needs to be implemented.
+
+The drag and drop is currently not saved.
