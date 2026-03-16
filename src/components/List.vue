@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from 'vue'
-import { GripHorizontal, Trash } from 'lucide-vue-next'
+import { GripHorizontal, Trash, ArrowUpNarrowWide, ArrowDownNarrowWide } from 'lucide-vue-next'
 import draggable from 'vuedraggable'
 import Card from '@/components/Card.vue'
 import InputLabel from '@/components/InputLabel.vue'
@@ -17,6 +17,11 @@ const props = defineProps({
 const list = defineModel('list')
 //Cards data
 const cards = ref()
+//Sorting state
+const sortState = ref({
+  field: '',
+  order: 'asc',
+})
 
 onMounted(async () => {
   await loadCards()
@@ -94,6 +99,35 @@ const loadList = async () => {
     console.error('Error fetching list cards:', response.message)
   }
 }
+
+const toggleSort = (field) => {
+  if (sortState.value.field === field) {
+    if (sortState.value.order === 'asc') {
+      sortState.value.order = 'desc'
+      cards.value.sort((a, b) => {
+        if (field === 'priority') {
+          return b.priority - a.priority
+        } else if (field === 'date') {
+          return new Date(b.dueDate) - new Date(a.dueDate)
+        }
+      })
+    } else if (sortState.value.order === 'desc') {
+      sortState.value.field = ''
+      sortState.value.order = 'asc'
+      loadCards()
+    }
+  } else {
+    sortState.value.field = field
+    sortState.value.order = 'asc'
+    cards.value.sort((a, b) => {
+      if (field === 'priority') {
+        return a.priority - b.priority
+      } else if (field === 'date') {
+        return new Date(a.dueDate) - new Date(b.dueDate)
+      }
+    })
+  }
+}
 </script>
 
 <template>
@@ -118,8 +152,40 @@ const loadList = async () => {
             <th class="w-12"></th>
             <th class="w-1/10">Task</th>
             <th>Description</th>
-            <th class="w-24">Priority</th>
-            <th class="w-42">Date due</th>
+            <th class="w-30">
+              <div>
+                <span>Priority</span>
+                <div
+                  class="btn btn-link opacity-80"
+                  @click="toggleSort('priority')"
+                  :class="sortState.field === 'priority' ? 'text-primary' : 'text-primary-content'"
+                >
+                  <ArrowUpNarrowWide
+                    v-if="sortState.order === 'asc' || sortState.field !== 'priority'"
+                  />
+                  <ArrowDownNarrowWide
+                    v-if="sortState.order === 'desc' && sortState.field === 'priority'"
+                  />
+                </div>
+              </div>
+            </th>
+            <th class="w-42">
+              <div>
+                <span>Date due</span>
+                <div
+                  class="btn btn-link opacity-80"
+                  @click="toggleSort('date')"
+                  :class="sortState.field === 'date' ? 'text-primary' : 'text-primary-content'"
+                >
+                  <ArrowUpNarrowWide
+                    v-if="sortState.order === 'asc' || sortState.field !== 'date'"
+                  />
+                  <ArrowDownNarrowWide
+                    v-if="sortState.order === 'desc' && sortState.field === 'date'"
+                  />
+                </div>
+              </div>
+            </th>
             <th class="w-12"></th>
           </tr>
         </thead>
