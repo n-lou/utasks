@@ -5,8 +5,15 @@ import draggable from 'vuedraggable'
 import InputLabel from '@/components/InputLabel.vue'
 import { onMounted } from 'vue'
 import { userStore } from '@/stores/userStore.js'
+import { Trash } from 'lucide-vue-next'
 
-import { getUserBoards, createBoard, updateBoard, getBoard } from '@/services/boards.service.js'
+import {
+  getUserBoards,
+  createBoard,
+  updateBoard,
+  getBoard,
+  deleteBoard,
+} from '@/services/boards.service.js'
 import { getBoardLists, createList, deleteList } from '@/services/lists.service.js'
 
 //Boards data
@@ -20,7 +27,7 @@ const isLoading = ref(true)
 
 onMounted(async () => {
   await loadUserBoards()
-  await loadLists()
+
   isLoading.value = false
 })
 
@@ -29,8 +36,9 @@ const loadUserBoards = async () => {
   const response = await getUserBoards(userStore.userId)
   if (response.success) {
     boards.value = response.data
-    if (boards.value.length > 0 && selectedBoard.value == null) {
+    if (boards.value.length > 0) {
       selectedBoard.value = boards.value[0]
+      await loadLists()
     }
   } else {
     //TODO: Show an error message in the UI
@@ -114,6 +122,33 @@ const loadBoard = async () => {
     console.error('Error fetching list cards:', response.message)
   }
 }
+
+//Function to handle board selection
+const handleBoardSelection = async (board) => {
+  selectedBoard.value = board
+  isLoading.value = true
+  await loadLists()
+  isLoading.value = false
+}
+
+//Function to confirm the delete action
+const confirmDelete = () => {
+  //TODO: Change to a modal once we have one
+  if (confirm('Are you sure you want to delete "' + selectedBoard.value.name + '"?')) {
+    handleDeleteBoard(selectedBoard.value.id)
+  }
+}
+
+//Function to delete a board
+const handleDeleteBoard = async (id) => {
+  const response = await deleteBoard(id)
+  if (response.success) {
+    await loadUserBoards()
+  } else {
+    //TODO: Show an error message in the UI
+    console.error('Error deleting board:', response.message)
+  }
+}
 </script>
 
 <template>
@@ -126,11 +161,23 @@ const loadBoard = async () => {
         </div>
         <div v-else-if="boards?.length <= 0">No boards</div>
         <div v-else class="flex flex-col gap-3">
+          <div class="flex flex-row justify-between">
+            <InputLabel
+              v-model="selectedBoard.name"
+              :id="selectedBoard.id"
+              :save="handleUpdateBoard"
+              class="font-bold text-xl"
+            />
+            <div class="btn btn-ghost" @click="confirmDelete">
+              <Trash class="text-error" />
+            </div>
+          </div>
+
           <InputLabel
-            v-model="selectedBoard.name"
+            v-model="selectedBoard.description"
             :id="selectedBoard.id"
             :save="handleUpdateBoard"
-            class="font-bold text-xl"
+            class=""
           />
           <div class="divider"></div>
           <div
@@ -147,6 +194,7 @@ const loadBoard = async () => {
             :animation="300"
             item-key="id"
             class="flex flex-col gap-4 items-start justify-around"
+            @end="handleUpdateBoard"
           >
             <template #item="{ element: list }">
               <List :list="list" :handleDeleteList="handleDeleteList" />
@@ -157,10 +205,17 @@ const loadBoard = async () => {
       <div class="drawer-side">
         <label for="my-drawer" aria-label="close sidebar" class="drawer-overlay"></label>
         <ul class="menu bg-base-200 min-h-full w-80 p-4">
-          <!-- Sidebar content here -->
-          <div v-for="(board, index) in boards" :key="index" class="">
+          <div v-for="(board, index) in boards" :key="board.id" class="pb-2">
             <li>
-              <a>{{ board.name }}</a>
+              <div
+                @click="handleBoardSelection(board)"
+                :class="{
+                  'bg-primary text-primary-content': selectedBoard.id === board.id,
+                  'hover:bg-base-200': selectedBoard.id !== board.id,
+                }"
+              >
+                {{ board.name }}
+              </div>
             </li>
           </div>
           <li>
