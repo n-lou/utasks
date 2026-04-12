@@ -94,10 +94,6 @@ You can drag and drop the tasks and the lists to re-order them. Click and hold t
 
 ### Missing features
 
-There is currently no checks for when the board title, list title or task name is under 3 characters. To be implemented.
-
-The custom text fields for the board title and description will also be updated.
-
 The mobile ui also needs to be implemented.
 
 The drag and drop is currently not saved.
