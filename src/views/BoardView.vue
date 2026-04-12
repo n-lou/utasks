@@ -5,7 +5,7 @@ import draggable from 'vuedraggable'
 import InputLabel from '@/components/InputLabel.vue'
 import { onMounted } from 'vue'
 import { userStore } from '@/stores/userStore.js'
-import { Trash } from 'lucide-vue-next'
+import { Trash, Menu } from 'lucide-vue-next'
 
 import {
   getUserBoards,
@@ -24,10 +24,12 @@ const lists = ref()
 const selectedBoard = ref()
 //Loading state
 const isLoading = ref(true)
+//Initialization state
+let isInitiated = false
 
 onMounted(async () => {
   await loadUserBoards()
-
+  isInitiated = true
   isLoading.value = false
 })
 
@@ -37,7 +39,7 @@ const loadUserBoards = async () => {
   if (response.success) {
     boards.value = response.data
     if (boards.value.length > 0) {
-      selectedBoard.value = boards.value[0]
+      if (!isInitiated) selectedBoard.value = boards.value[0]
       await loadLists()
     }
   } else {
@@ -69,6 +71,7 @@ const handleCreateBoard = async () => {
   const response = await createBoard(newBoard)
   if (response.success) {
     await loadUserBoards()
+    selectedBoard.value = response.data
   } else {
     //TODO: Show an error message in the UI
     console.error('Error creating board:', response.message)
@@ -143,7 +146,10 @@ const confirmDelete = () => {
 const handleDeleteBoard = async (id) => {
   const response = await deleteBoard(id)
   if (response.success) {
+    const deletedBoardIndex = boards.value.findIndex((board) => board.id === selectedBoard.value.id)
     await loadUserBoards()
+    if (deletedBoardIndex === 0) selectedBoard.value = null
+    selectedBoard.value = boards.value[deletedBoardIndex - 1]
   } else {
     //TODO: Show an error message in the UI
     console.error('Error deleting board:', response.message)
@@ -159,7 +165,10 @@ const handleDeleteBoard = async (id) => {
         <div v-if="isLoading" class="flex w-full items-center justify-center">
           <span class="loading loading-ring loading-lg text-primary"></span>
         </div>
-        <div v-else-if="boards?.length <= 0">No boards</div>
+        <p v-else-if="boards?.length <= 0" class="text-center">
+          You currently have no boards. Click on the
+          <span class="inline-flex"><Menu /> </span> button to create your first board!
+        </p>
         <div v-else-if="!selectedBoard">No selected board</div>
         <div v-else class="flex flex-col gap-3">
           <div class="flex flex-row justify-between">
@@ -211,8 +220,8 @@ const handleDeleteBoard = async (id) => {
               <div
                 @click="handleBoardSelection(board)"
                 :class="{
-                  'bg-primary text-primary-content': selectedBoard.id === board.id,
-                  'hover:bg-base-200': selectedBoard.id !== board.id,
+                  'bg-primary text-primary-content': selectedBoard?.id === board.id,
+                  'hover:bg-base-200': selectedBoard?.id !== board.id,
                 }"
               >
                 {{ board.name }}
