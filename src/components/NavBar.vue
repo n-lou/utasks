@@ -3,12 +3,14 @@ import { useRoute, RouterLink } from 'vue-router'
 import { userStore } from '@/stores/userStore.js'
 import Cookies from 'js-cookie'
 import { Menu } from 'lucide-vue-next'
+import { logout } from '@/services/auth.service.js'
 
 const route = useRoute()
 
-const handleLogout = () => {
+const handleLogout = async () => {
+  await logout()
   userStore.clearUser()
-  Cookies.remove('id')
+  Cookies.remove('token')
 }
 </script>
 

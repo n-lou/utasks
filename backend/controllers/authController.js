@@ -51,11 +51,9 @@ export const login = async (req, res) => {
 }
 
 export const logout = async (req, res) => {
-  // Check for token in cookies or Authorization header
-  let token = req.cookies.authToken
-
-  // If not found in cookies, check Authorization header
-  if (!token && req.headers.authorization) {
+  let token = undefined
+  // Check Authorization header for token
+  if (req.headers.authorization) {
     token = req.headers.authorization.replace('Bearer ', '')
   }
 
@@ -75,7 +73,7 @@ export const register = async (req, res) => {
   if (!req.body || !req.body.username || !req.body.password)
     return res.status(400).json({
       success: false,
-      message: 'Username and password are required',
+      message: 'Username and password required',
     })
 
   // Extract the username and password from the request body
@@ -105,6 +103,9 @@ export const register = async (req, res) => {
   // Generate a token for the new user
   const generatedToken = generateToken()
 
+  // Store the token in the session store with the user ID as the value
+  tokens.set(generatedToken, user.id)
+
   //Send the token and the user data without the password in the response
   res.status(201).json({
     token: generatedToken,
@@ -114,5 +115,35 @@ export const register = async (req, res) => {
       id: newUser.id,
       username: newUser.username,
     },
+  })
+}
+
+export const tokenInfo = async (req, res) => {
+  let token = undefined
+  // Check Authorization header for token
+  if (req.headers.authorization) {
+    token = req.headers.authorization.replace('Bearer ', '')
+  }
+
+  // If no token is found, return an error response
+  if (!token) return res.status(401).json({ success: false, message: 'No token provided' })
+
+  // Retrieve the user ID associated with the token from the session store
+  const userId = tokens.get(token)
+
+  // If the token is invalid or expired, return an error response
+  if (!userId) return res.status(401).json({ success: false, message: 'Invalid token' })
+
+  // Find the user in the database
+  const user = await User.findOne({ id: userId }).select('-_id -password -__v').exec()
+
+  // If the user does not exist, return an error response
+  if (!user) return res.status(404).json({ success: false, message: 'User not found' })
+
+  // Send the user data without the password in the response
+  res.status(200).json({
+    success: true,
+    message: 'Token info retrieved successfully',
+    data: user,
   })
 }

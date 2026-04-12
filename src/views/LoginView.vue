@@ -1,5 +1,5 @@
 <script setup>
-import { register } from '@/services/auth.service.js'
+import { login } from '@/services/auth.service.js'
 import { ref } from 'vue'
 import router from '@/router'
 
@@ -13,16 +13,18 @@ const form = ref({
 
 //Validation function for the form
 const validateInfo = () => {
-  form.value.username.trim() === ''
-    ? (errorMessage.value = 'Please enter a username.')
-    : (errorMessage.value = '')
+  errorMessage.value = ''
+
+  if (form.value.username.trim().length < 1 || form.value.password.trim().length < 1) {
+    errorMessage.value = 'Please enter a username and a password.'
+  }
 }
 
 //Function to handle the login process
 const handleLogin = async () => {
   validateInfo()
   if (errorMessage.value === '') {
-    const response = await register(form.value.username)
+    const response = await login(form.value.username, form.value.password)
     if (response.success) {
       //Redirect to the home page
       router.push('/')
@@ -41,8 +43,8 @@ const handleLogin = async () => {
     <fieldset class="fieldset bg-base-200 border-base-300 rounded-box w-xs border p-4">
       <legend class="fieldset-legend">Login</legend>
 
-      <label class="label">Username</label>
       <input type="text" class="input" placeholder="Username" v-model="form.username" />
+      <input type="password" class="input" placeholder="Password" v-model="form.password" />
       <span v-if="errorMessage != ''" class="label label-text-alt text-error font-semibold">
         {{ errorMessage }}
       </span>
