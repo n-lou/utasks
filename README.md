@@ -77,22 +77,20 @@ You can drag and drop the tasks and the lists to re-order them. Click and hold t
 
 ### Frameworks and Libraries Used
 
+- **tailwindcss/vite**: 4.1.18
 - **axios**: 1.13.5
+- **bcrypt**: 6.0.0
+- **cookie-parser**: 1.4.7
+- **cors**: 2.8.6
+- **express**: 5.2.1
 - **js-cookie**: 3.0.5
 - **lucide-vue-next**: 0.563.0
-- **daisyui**: 5.5.14
-- **tailwindcss**: 4.1.18
+- **mongoose**: 9.4.1
 - **vue**: 3.5.27
 - **vue-router**: 4.6.4
 - **vuedraggable**: 4.1.0
 
 ## Notes
-
-### Temporary code
-
-I know that my LoginView.vue and RegisterView.vue pages are similar. It is just for now as the backend for the authentification is not implemented yet.
-
-I also save the user ID in the cookies. I know it isn't a good practice but it is only temporary, until we implement tokens.
 
 ### Missing features
 
