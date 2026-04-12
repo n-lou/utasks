@@ -67,7 +67,7 @@ export const logout = async (req, res) => {
     }
 
     // Remove the token from the session store to invalidate it
-    tokens.delete(token)
+    if (token) tokens.delete(token)
 
     // Clear the authToken cookie by setting it to an empty value and expiring it immediately
     res.status(200).json({

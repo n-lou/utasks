@@ -1,7 +1,6 @@
 import Board from '../models/Board.js'
 import User from '../models/User.js'
 import crypto from 'crypto'
-import { tokens } from '../data/sessionStore.js'
 
 // Function to create a board for a user
 export const createBoard = async (req, res) => {
@@ -53,6 +52,7 @@ export const createBoard = async (req, res) => {
   }
 }
 
+// Function to get a board by ID
 export const getBoard = async (req, res) => {
   try {
     // Get the board ID from the request parameters
@@ -79,25 +79,41 @@ export const getBoard = async (req, res) => {
   }
 }
 
-// Register function to create a new user
+// Function to update a board by ID
 export const updateBoard = async (req, res) => {
   try {
     // Get the board ID from the request parameters
     const { boardId } = req.params
 
-    // Find the user in the database by username
-    const board = await Board.findOne({ id: boardId }).select('-_id -__v').exec()
+    // Find the board in the database by ID
+    const board = await Board.findOne({ id: boardId }).exec()
 
-    // If the user does not exist, return an error response
+    // If the board does not exist, return an error response
     if (!board) return res.status(404).json({ message: 'Board does not exist' })
 
-    // Send the board data in the response
-    res.status(201).json({
+    // Extract the new name and description from the request body
+    const { name, description } = req.body
+
+    // Update the board's name and description if they are provided in the request body
+    if (name) board.name = name
+    if (description) board.description = description
+
+    // Save the updated board to the database
+    await board.save()
+
+    // Send the updated board data in the response
+    res.status(200).json({
       success: true,
-      message: 'Board retrieved successfully',
-      data: board,
+      message: 'Board updated successfully',
+      data: {
+        id: board.id,
+        name: board.name,
+        description: board.description,
+        userId: board.userId,
+      },
     })
   } catch (error) {
+    console.log(error)
     // Handle any unexpected errors and return a user-friendly message
     res.status(500).json({
       success: false,
@@ -106,44 +122,37 @@ export const updateBoard = async (req, res) => {
   }
 }
 
+// Function to delete a board by ID
 export const deleteBoard = async (req, res) => {
   try {
-    let token = undefined
-    // Check Authorization header for token
-    if (req.headers.authorization) {
-      token = req.headers.authorization.replace('Bearer ', '')
-    }
+    // Get the board ID from the request parameters
+    const { boardId } = req.params
 
-    // If no token is found, return an error response
-    if (!token) return res.status(401).json({ success: false, message: 'No token provided' })
+    // Find the board in the database by ID
+    const board = await Board.findOne({ id: boardId }).exec()
 
-    // Retrieve the user ID associated with the token from the session store
-    const userId = tokens.get(token)
+    // If the board does not exist, return an error response
+    if (!board) return res.status(404).json({ message: 'Board does not exist' })
 
-    // If the token is invalid or expired, return an error response
-    if (!userId) return res.status(401).json({ success: false, message: 'Invalid token' })
+    // Save the updated board to the database
+    await board.deleteOne()
 
-    // Find the user in the database
-    const user = await User.findOne({ id: userId }).select('-_id -password -__v').exec()
-
-    // If the user does not exist, return an error response
-    if (!user) return res.status(404).json({ success: false, message: 'User not found' })
-
-    // Send the user data without the password in the response
+    // Send the updated board data in the response
     res.status(200).json({
       success: true,
-      message: 'Token info retrieved successfully',
-      data: user,
+      message: 'Board deleted successfully',
     })
   } catch (error) {
+    console.log(error)
     // Handle any unexpected errors and return a user-friendly message
     res.status(500).json({
       success: false,
-      message: 'An error occurred while retrieving token info. Please try again.',
+      message: 'An error occurred during board retrieval. Please try again.',
     })
   }
 }
 
+// Function to get all boards for a specific user
 export const getUserBoards = async (req, res) => {
   try {
     // Get the user ID from the request parameters
