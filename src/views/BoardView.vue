@@ -156,10 +156,11 @@ const handleDeleteBoard = async (id) => {
     <div class="drawer">
       <input id="my-drawer" type="checkbox" class="drawer-toggle" />
       <div class="drawer-content">
-        <div class="flex w-full items-center justify-center" v-if="isLoading">
+        <div v-if="isLoading" class="flex w-full items-center justify-center">
           <span class="loading loading-ring loading-lg text-primary"></span>
         </div>
         <div v-else-if="boards?.length <= 0">No boards</div>
+        <div v-else-if="!selectedBoard">No selected board</div>
         <div v-else class="flex flex-col gap-3">
           <div class="flex flex-row justify-between">
             <InputLabel

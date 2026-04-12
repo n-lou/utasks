@@ -36,7 +36,7 @@ const validateInfo = () => {
 //Function to handle the registration process
 const handleRegister = async () => {
   validateInfo()
-  if (errorMessage.value === '' && errorMessagePassword.value === '') {
+  if (errorMessageUsername.value === '' && errorMessagePassword.value === '') {
     const response = await register(form.value.username, form.value.password)
     if (response.success) {
       //Redirect to the home page

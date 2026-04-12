@@ -104,7 +104,7 @@ export const register = async (req, res) => {
   const generatedToken = generateToken()
 
   // Store the token in the session store with the user ID as the value
-  tokens.set(generatedToken, user.id)
+  tokens.set(generatedToken, newUser.id)
 
   //Send the token and the user data without the password in the response
   res.status(201).json({
