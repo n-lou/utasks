@@ -3,8 +3,8 @@ import cookieParser from 'cookie-parser'
 import mongoose from 'mongoose'
 import cors from 'cors'
 
-import userRoutes from './routes/userRoutes.js'
 import authRoutes from './routes/authRoutes.js'
+import boardRoutes from './routes/boardRoutes.js'
 
 // Create an instance of the Express application
 const app = express()
@@ -18,10 +18,10 @@ app.use(express.json())
 app.use(cookieParser())
 app.use(express.static('public'))
 
-// Mount the user routes at the /api/users path
-app.use('/api/users', userRoutes)
 // Mount the authentication routes at the /api/auth path
 app.use('/api/auth', authRoutes)
+// Mount the board routes at the /api/boards path
+app.use('/api/boards', boardRoutes)
 
 app.use((req, res) => {
   res.status(404).json({
