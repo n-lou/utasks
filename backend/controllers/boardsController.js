@@ -177,7 +177,7 @@ export const getUserBoards = async (req, res) => {
     // Handle any unexpected errors and return a user-friendly message
     res.status(500).json({
       success: false,
-      message: 'An error occurred during board retrieval. Please try again.',
+      message: 'An error occurred during boards retrieval. Please try again.',
     })
   }
 }

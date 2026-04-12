@@ -5,7 +5,7 @@ import {
   updateBoard,
   deleteBoard,
   getUserBoards,
-} from '../controllers/boardController.js'
+} from '../controllers/boardsController.js'
 import { authorize } from '../middleware/authorize.js'
 
 // Create a new router instance
