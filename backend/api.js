@@ -6,6 +6,7 @@ import cors from 'cors'
 import authRoutes from './routes/authRoutes.js'
 import boardsRoutes from './routes/boardsRoutes.js'
 import listsRoutes from './routes/listsRoutes.js'
+import cardsRoutes from './routes/cardsRoutes.js'
 
 // Create an instance of the Express application
 const app = express()
@@ -25,6 +26,8 @@ app.use('/api/auth', authRoutes)
 app.use('/api/boards', boardsRoutes)
 // Mount the list routes at the /api/lists path
 app.use('/api/lists', listsRoutes)
+// Mount the card routes at the /api/cards path
+app.use('/api/cards', cardsRoutes)
 
 app.use((req, res) => {
   res.status(404).json({
