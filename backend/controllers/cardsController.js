@@ -126,7 +126,6 @@ export const updateCard = async (req, res) => {
       },
     })
   } catch (error) {
-    console.log(error)
     // Handle any unexpected errors and return a user-friendly message
     res.status(500).json({
       success: false,
@@ -156,7 +155,6 @@ export const deleteCard = async (req, res) => {
       message: 'Card deleted successfully',
     })
   } catch (error) {
-    console.log(error)
     // Handle any unexpected errors and return a user-friendly message
     res.status(500).json({
       success: false,

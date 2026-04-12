@@ -1,5 +1,6 @@
 import List from '../models/List.js'
 import Board from '../models/Board.js'
+import Card from '../models/Card.js'
 import crypto from 'crypto'
 
 // Function to create a list for a user
@@ -109,7 +110,6 @@ export const updateList = async (req, res) => {
       },
     })
   } catch (error) {
-    console.log(error)
     // Handle any unexpected errors and return a user-friendly message
     res.status(500).json({
       success: false,
@@ -133,13 +133,18 @@ export const deleteList = async (req, res) => {
     // Save the updated list to the database
     await list.deleteOne()
 
+    // Find all cards in the database that belong to the list and delete them
+    const listCards = await Card.find({ listId: listId }).exec()
+    for (const card of listCards) {
+      await card.deleteOne()
+    }
+
     // Send the updated list data in the response
     res.status(200).json({
       success: true,
       message: 'List deleted successfully',
     })
   } catch (error) {
-    console.log(error)
     // Handle any unexpected errors and return a user-friendly message
     res.status(500).json({
       success: false,

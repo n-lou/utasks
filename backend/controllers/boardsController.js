@@ -1,4 +1,6 @@
 import Board from '../models/Board.js'
+import List from '../models/List.js'
+import Card from '../models/Card.js'
 import User from '../models/User.js'
 import crypto from 'crypto'
 
@@ -113,7 +115,6 @@ export const updateBoard = async (req, res) => {
       },
     })
   } catch (error) {
-    console.log(error)
     // Handle any unexpected errors and return a user-friendly message
     res.status(500).json({
       success: false,
@@ -137,13 +138,23 @@ export const deleteBoard = async (req, res) => {
     // Save the updated board to the database
     await board.deleteOne()
 
+    // Find all lists in the database that belong to the board and delete them
+    const boardLists = await List.find({ boardId: boardId }).exec()
+    for (const list of boardLists) {
+      await list.deleteOne()
+      // Find all cards in the database that belong to the list and delete them
+      const listCards = await Card.find({ listId: list.id }).exec()
+      for (const card of listCards) {
+        await card.deleteOne()
+      }
+    }
+
     // Send the updated board data in the response
     res.status(200).json({
       success: true,
       message: 'Board deleted successfully',
     })
   } catch (error) {
-    console.log(error)
     // Handle any unexpected errors and return a user-friendly message
     res.status(500).json({
       success: false,
