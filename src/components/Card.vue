@@ -10,8 +10,6 @@ const props = defineProps({
 //Model for the card
 const card = defineModel('card')
 
-const tempDescription = ref(card.value.description)
-
 //Format the date for the input
 const dueDate = ref(props.card.dueDate.split('T')[0])
 
@@ -42,19 +40,10 @@ const handleUpdateTitle = async (event) => {
   }
 }
 
-//Function to update the tempDescription
-const updateTempDescription = (event) => {
-  tempDescription.value = event.target.innerText
-}
-
 //Function to update the description
-const handleUpdateDescription = async () => {
-  if (
-    card.value.description !== tempDescription.value &&
-    tempDescription.value.trim() !== '' &&
-    tempDescription.value.length <= 30
-  ) {
-    card.value.description = tempDescription.value
+const handleUpdateDescription = async (event) => {
+  if (card.value.description !== event.target.innerText && event.target.innerText.trim() !== '') {
+    card.value.description = event.target.innerText
     await handleUpdateCard()
   }
 }
@@ -99,22 +88,12 @@ const handleUpdateCard = async () => {
       v-text="card.title"
       @blur="handleUpdateTitle"
     ></td>
-    <td class="p-2 align-top hover:bg-base-300 transition-colors">
-      <div
-        contenteditable="true"
-        class="outline-none break-words"
-        v-text="card.description"
-        @blur="handleUpdateDescription"
-        @input="updateTempDescription"
-      ></div>
-
-      <div
-        class="text-[10px] text-right mt-1 select-none"
-        :class="tempDescription.length > 30 ? 'text-error font-bold' : 'opacity-50'"
-      >
-        {{ tempDescription.length }} / 30
-      </div>
-    </td>
+    <td
+      contenteditable="true"
+      class="outline-none break-words hover:bg-base-300 transition-colors"
+      v-text="card.description"
+      @blur="handleUpdateDescription"
+    ></td>
     <td class="w-px">
       <select
         v-model="card.priority"
