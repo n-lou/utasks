@@ -1,5 +1,6 @@
 <script setup>
 import { ref, nextTick } from 'vue'
+import { Edit2 } from 'lucide-vue-next'
 
 //Component options
 defineOptions({
@@ -56,13 +57,11 @@ const stopEditing = () => {
       class="input input-ghost focus:bg-base-200"
       :class="[$attrs.class]"
     />
-    <div
-      v-else
-      @click="startEditing"
-      class="px-2 py-1 hover:input truncate"
-      :class="[$attrs.class]"
-    >
-      {{ title }}
+    <div v-else class="flex row">
+      <div class="px-2 py-1 truncate" :class="[$attrs.class]">{{ title }}</div>
+      <button class="p-0.5 rounded-full hover:bg-primary-content/10" @click="startEditing">
+        <Edit2 :size="16" />
+      </button>
     </div>
   </div>
 </template>

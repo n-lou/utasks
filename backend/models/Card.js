@@ -25,6 +25,10 @@ const cardSchema = new mongoose.Schema({
     type: Number,
     required: true,
   },
+  isCompleted: {
+    type: Boolean,
+    required: true,
+  },
   listId: {
     type: String,
     required: true,

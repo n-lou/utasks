@@ -63,7 +63,7 @@ const loadLists = async () => {
 const handleCreateBoard = async () => {
   const newBoard = {
     name: 'My new board',
-    description: 'This is a brand new board',
+    description: 'This is my new board description',
     userId: userStore.userId,
   }
   const response = await createBoard(newBoard)

@@ -28,6 +28,7 @@ export const createCard = async (req, res) => {
       description: description,
       dueDate: dueDate,
       priority: priority,
+      isCompleted: false,
       listId: listId,
     })
 
@@ -44,6 +45,7 @@ export const createCard = async (req, res) => {
         description: newCard.description,
         dueDate: newCard.dueDate,
         priority: newCard.priority,
+        completed: newCard.isCompleted,
         listId: newCard.listId,
       },
     })
@@ -96,7 +98,7 @@ export const updateCard = async (req, res) => {
     if (!card) return res.status(404).json({ message: 'Card does not exist' })
 
     // Extract the title, description, dueDate, priority and listId from the request body
-    const { title, description, dueDate, priority, listId } = req.body
+    const { title, description, dueDate, priority, isCompleted, listId } = req.body
 
     // Update the card's title, description, dueDate, priority and listId if they are provided in the request body
     if (title) card.title = title
@@ -104,6 +106,7 @@ export const updateCard = async (req, res) => {
     if (dueDate) card.dueDate = dueDate
     if (priority) card.priority = priority
     if (listId) card.listId = listId
+    if (isCompleted !== undefined) card.isCompleted = isCompleted
 
     // Save the updated card to the database
     await card.save()
@@ -118,6 +121,7 @@ export const updateCard = async (req, res) => {
         description: card.description,
         dueDate: card.dueDate,
         priority: card.priority,
+        isCompleted: card.isCompleted,
         listId: card.listId,
       },
     })
