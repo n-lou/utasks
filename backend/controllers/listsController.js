@@ -1,32 +1,31 @@
 import List from '../models/List.js'
-import User from '../models/User.js'
+import Board from '../models/Board.js'
 import crypto from 'crypto'
 
 // Function to create a list for a user
 export const createList = async (req, res) => {
   try {
     // Validate that the request body contains both name and userId
-    if (!req.body || !req.body.name || !req.body.userId)
+    if (!req.body || !req.body.name || !req.body.boardId)
       return res.status(400).json({
         success: false,
-        message: 'Name and userId are required',
+        message: 'Name and boardId are required',
       })
 
-    // Extract the name, description and userId from the request body
-    const { name, description = '', userId } = req.body
+    // Extract the name and boardId from the request body
+    const { name, boardId } = req.body
 
-    // Find the user in the database by username
-    const user = await User.findOne({ id: userId }).select('-_id -password -__v').exec()
+    // Find the board in the database by ID
+    const board = await Board.findOne({ id: boardId }).select('-_id -__v').exec()
 
-    // If the user does not exist, return an error response
-    if (!user) return res.status(404).json({ message: 'User does not exist' })
+    // If the board does not exist, return an error response
+    if (!board) return res.status(404).json({ message: 'Board does not exist' })
 
     // Create a new list instance with the provided name, description and userId
     const newList = new List({
       id: crypto.randomUUID(),
       name: name,
-      description: description,
-      userId: userId,
+      boardId: boardId,
     })
 
     // Save the new list to the database
@@ -39,8 +38,7 @@ export const createList = async (req, res) => {
       data: {
         id: newList.id,
         name: newList.name,
-        description: newList.description,
-        userId: newList.userId,
+        boardId: newList.boardId,
       },
     })
   } catch (error) {
@@ -91,12 +89,11 @@ export const updateList = async (req, res) => {
     // If the list does not exist, return an error response
     if (!list) return res.status(404).json({ message: 'List does not exist' })
 
-    // Extract the new name and description from the request body
-    const { name, description } = req.body
+    // Extract the new name from the request body
+    const { name } = req.body
 
-    // Update the list's name and description if they are provided in the request body
+    // Update the list's name if they are provided in the request body
     if (name) list.name = name
-    if (description) list.description = description
 
     // Save the updated list to the database
     await list.save()
@@ -108,8 +105,7 @@ export const updateList = async (req, res) => {
       data: {
         id: list.id,
         name: list.name,
-        description: list.description,
-        userId: list.userId,
+        boardId: list.boardId,
       },
     })
   } catch (error) {
@@ -152,25 +148,25 @@ export const deleteList = async (req, res) => {
   }
 }
 
-// Function to get all lists for a specific user
-export const getUserLists = async (req, res) => {
+// Function to get all lists for a specific board
+export const getBoardLists = async (req, res) => {
   try {
-    // Get the user ID from the request parameters
-    const { userId } = req.params
+    // Get the board ID from the request parameters
+    const { boardId } = req.params
 
-    // Find the user in the database by ID
-    const user = await User.find({ id: userId }).select('-_id -password -__v').exec()
+    // Find the board in the database by ID
+    const board = await Board.find({ id: boardId }).select('-_id -__v').exec()
 
-    // If the user does not exist, return an error response
-    if (!user) return res.status(404).json({ message: 'User does not exist' })
+    // If the board does not exist, return an error response
+    if (!board) return res.status(404).json({ message: 'Board does not exist' })
 
-    // Find all lists in the database that belong to the user
-    const lists = await List.find({ userId: userId }).select('-_id -__v').exec()
+    // Find all lists in the database that belong to the board
+    const lists = await List.find({ boardId: boardId }).select('-_id -__v').exec()
 
     // Send the lists data in the response
     res.status(200).json({
       success: true,
-      message: 'User lists retrieved successfully',
+      message: 'Board lists retrieved successfully',
       data: lists,
     })
   } catch (error) {

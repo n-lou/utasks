@@ -15,7 +15,7 @@ export const createBoard = async (req, res) => {
     // Extract the name, description and userId from the request body
     const { name, description = '', userId } = req.body
 
-    // Find the user in the database by username
+    // Find the user in the database by ID
     const user = await User.findOne({ id: userId }).select('-_id -password -__v').exec()
 
     // If the user does not exist, return an error response

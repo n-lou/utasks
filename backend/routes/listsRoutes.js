@@ -4,7 +4,7 @@ import {
   getList,
   updateList,
   deleteList,
-  getUserLists,
+  getBoardLists,
 } from '../controllers/listsController.js'
 import { authorize } from '../middleware/authorize.js'
 
@@ -20,6 +20,6 @@ router.put('/:listId', authorize, updateList)
 // Route for deleting a list
 router.delete('/:listId', authorize, deleteList)
 // Route for getting user lists
-router.get('/user/:userId', authorize, getUserLists)
+router.get('/board/:boardId', authorize, getBoardLists)
 
 export default router
