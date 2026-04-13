@@ -6,6 +6,7 @@ import InputLabel from '@/components/InputLabel.vue'
 import { onMounted } from 'vue'
 import { userStore } from '@/stores/userStore.js'
 import { Trash, Menu } from 'lucide-vue-next'
+import ConfirmDeleteModal from '@/components/ConfirmDeleteModal.vue'
 
 import {
   getUserBoards,
@@ -22,6 +23,8 @@ const boards = ref()
 const lists = ref()
 //Selected board
 const selectedBoard = ref()
+//Modal state
+const isModalOpen = ref(false)
 //Loading state
 const isLoading = ref(true)
 //Initialization state
@@ -39,8 +42,7 @@ const loadUserBoards = async () => {
   if (response.success) {
     boards.value = response.data
     if (boards.value.length > 0) {
-      if (!isInitiated) selectedBoard.value = boards.value[0]
-      await loadLists()
+      if (!isInitiated) handleBoardSelection(boards.value[0])
     }
   } else {
     //TODO: Show an error message in the UI
@@ -71,7 +73,7 @@ const handleCreateBoard = async () => {
   const response = await createBoard(newBoard)
   if (response.success) {
     await loadUserBoards()
-    selectedBoard.value = response.data
+    handleBoardSelection(response.data)
   } else {
     //TODO: Show an error message in the UI
     console.error('Error creating board:', response.message)
@@ -119,7 +121,7 @@ const handleUpdateBoard = async () => {
 const loadBoard = async () => {
   const response = await getBoard(selectedBoard.value.id)
   if (response.success) {
-    selectedBoard.value = response.data
+    handleBoardSelection(response.data)
   } else {
     //TODO: Show an error message in the UI
     console.error('Error fetching list cards:', response.message)
@@ -134,26 +136,28 @@ const handleBoardSelection = async (board) => {
   isLoading.value = false
 }
 
-//Function to confirm the delete action
-const confirmDelete = () => {
-  //TODO: Change to a modal once we have one
-  if (confirm('Are you sure you want to delete "' + selectedBoard.value.name + '"?')) {
-    handleDeleteBoard(selectedBoard.value.id)
-  }
-}
-
 //Function to delete a board
-const handleDeleteBoard = async (id) => {
-  const response = await deleteBoard(id)
+const handleDeleteBoard = async () => {
+  const response = await deleteBoard(selectedBoard.value.id)
+  isModalOpen.value = false
   if (response.success) {
     const deletedBoardIndex = boards.value.findIndex((board) => board.id === selectedBoard.value.id)
     await loadUserBoards()
-    if (deletedBoardIndex === 0) selectedBoard.value = null
-    selectedBoard.value = boards.value[deletedBoardIndex - 1]
+    if (deletedBoardIndex === 0 && boards.value.length > 0) {
+      handleBoardSelection(boards.value[0])
+    } else if (deletedBoardIndex > 0) {
+      handleBoardSelection(boards.value[deletedBoardIndex - 1])
+    } else {
+      selectedBoard.value = null
+    }
   } else {
     //TODO: Show an error message in the UI
     console.error('Error deleting board:', response.message)
   }
+}
+
+const openDeleteModal = () => {
+  isModalOpen.value = true
 }
 </script>
 
@@ -171,6 +175,12 @@ const handleDeleteBoard = async (id) => {
         </p>
         <div v-else-if="!selectedBoard">No selected board</div>
         <div v-else class="flex flex-col gap-3">
+          <ConfirmDeleteModal
+            :isOpen="isModalOpen"
+            :name="`'${selectedBoard.name}' and all lists and cards associated with it`"
+            @close="isModalOpen = false"
+            @confirm="handleDeleteBoard"
+          />
           <div class="flex flex-row justify-between">
             <InputLabel
               v-model="selectedBoard.name"
@@ -178,7 +188,7 @@ const handleDeleteBoard = async (id) => {
               :save="handleUpdateBoard"
               class="font-bold text-xl"
             />
-            <div class="btn btn-ghost" @click="confirmDelete">
+            <div class="btn btn-ghost" @click="openDeleteModal">
               <Trash class="text-error" />
             </div>
           </div>

@@ -4,6 +4,7 @@ import { GripHorizontal, Trash, ArrowUpNarrowWide, ArrowDownNarrowWide } from 'l
 import draggable from 'vuedraggable'
 import Card from '@/components/Card.vue'
 import InputLabel from '@/components/InputLabel.vue'
+import ConfirmDeleteModal from '@/components/ConfirmDeleteModal.vue'
 
 import { getListCards, createCard, deleteCard } from '@/services/cards.service.js'
 import { getList, updateList } from '@/services/lists.service.js'
@@ -22,6 +23,8 @@ const sortState = ref({
   field: '',
   order: 'asc',
 })
+//Modal state
+const isModalOpen = ref(false)
 
 onMounted(async () => {
   await loadCards()
@@ -72,10 +75,8 @@ const handleDeleteCard = async (id) => {
 
 //Function to confirm the delete action
 const confirmDelete = () => {
-  //TODO: Change to a modal once we have one
-  if (confirm('Are you sure you want to delete "' + list.value.name + '"?')) {
-    props.handleDeleteList(list.value.id)
-  }
+  props.handleDeleteList(list.value.id)
+  isModalOpen.value = false
 }
 
 //Function to update the list
@@ -128,10 +129,20 @@ const toggleSort = (field) => {
     })
   }
 }
+//Function to open the delete confirmation modal
+const openDeleteModal = () => {
+  isModalOpen.value = true
+}
 </script>
 
 <template>
   <div class="card card-md bg-base-100 card-border border-base-300 w-full">
+    <ConfirmDeleteModal
+      :isOpen="isModalOpen"
+      :name="`'${list.name}' and all cards associated with it`"
+      @close="isModalOpen = false"
+      @confirm="confirmDelete"
+    />
     <div class="card-body">
       <div class="flex justify-between">
         <InputLabel
@@ -208,7 +219,7 @@ const toggleSort = (field) => {
         <div class="btn badge badge-dash badge-primary card-md py-4" @click="handleAddCard">
           Add task
         </div>
-        <div class="btn btn-ghost" @click="confirmDelete">
+        <div class="btn btn-ghost" @click="openDeleteModal">
           <Trash class="text-error" />
         </div>
       </div>
