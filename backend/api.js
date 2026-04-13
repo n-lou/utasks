@@ -2,6 +2,8 @@ import express from 'express'
 import cookieParser from 'cookie-parser'
 import mongoose from 'mongoose'
 import cors from 'cors'
+import { Server } from 'socket.io'
+import http from 'http'
 
 import authRoutes from './routes/authRoutes.js'
 import boardsRoutes from './routes/boardsRoutes.js'
@@ -10,6 +12,14 @@ import cardsRoutes from './routes/cardsRoutes.js'
 
 // Create an instance of the Express application
 const app = express()
+const server = http.createServer(app)
+const io = new Server(server, {
+  cors: {
+    origin: 'http://localhost:5173',
+    credentials: true,
+  },
+})
+
 app.use(
   cors({
     origin: 'http://localhost:5173',
@@ -41,6 +51,34 @@ app.get('/api/health', (req, res) => {
   res.status(200).json('Healthy')
 })
 
+// Socket.IO connection handler
+io.on('connection', (socket) => {
+  socket.on('join', (username) => {
+    socket.username = username
+    io.emit('join', {
+      username,
+      timestamp: new Date().toISOString(),
+    })
+  })
+  socket.on('sendMsg', (msg) => {
+    const messageData = {
+      username: socket.username,
+      message: msg,
+      timestamp: new Date().toISOString(),
+    }
+    io.emit('receiveMsg', messageData)
+  })
+
+  socket.on('leave', () => {
+    if (socket.username) {
+      io.emit('leave', {
+        username: socket.username,
+        timestamp: new Date().toISOString(),
+      })
+    }
+  })
+})
+
 // Start the database connection and then start the server
 startDatabase()
   .then(() => {
@@ -57,6 +95,6 @@ async function startDatabase() {
 
 // Start the server on port 3000
 const PORT = 3000
-app.listen(PORT, () => {
+server.listen(PORT, () => {
   console.log(`Server started on port ${PORT}`)
 })

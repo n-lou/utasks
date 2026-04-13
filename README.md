@@ -89,11 +89,11 @@ You can drag and drop the tasks and the lists to re-order them. Click and hold t
 - **vue**: 3.5.27
 - **vue-router**: 4.6.4
 - **vuedraggable**: 4.1.0
+- **socket.io**: 4.8.3
+- **socket.io-client**: 4.8.3
 
 ## Notes
 
 ### Missing features
 
 The mobile ui also needs to be implemented.
-
-The drag and drop is currently not saved.
