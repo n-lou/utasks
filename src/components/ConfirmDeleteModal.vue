@@ -1,3 +1,12 @@
+<script setup>
+defineProps({
+  isOpen: Boolean,
+  name: String,
+})
+
+defineEmits(['close', 'confirm'])
+</script>
+
 <template>
   <div
     v-if="isOpen"
@@ -18,12 +27,3 @@
     </div>
   </div>
 </template>
-
-<script setup>
-defineProps({
-  isOpen: Boolean,
-  name: String,
-})
-
-defineEmits(['close', 'confirm'])
-</script>
