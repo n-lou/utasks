@@ -8,6 +8,7 @@ import { userStore } from '@/stores/userStore.js'
 import { Trash, Menu } from 'lucide-vue-next'
 import ConfirmDeleteModal from '@/components/ConfirmDeleteModal.vue'
 import { toast } from '@/stores/toastStore.js'
+import ChatBox from '@/components/ChatBox.vue'
 
 import {
   getUserBoards,
@@ -177,7 +178,7 @@ const openDeleteModal = () => {
 </script>
 
 <template>
-  <div class="bg-base-100 text-base-content p-6">
+  <div class="bg-base-100 text-base-content p-6 mb-10">
     <div class="drawer">
       <input id="my-drawer" type="checkbox" class="drawer-toggle" />
       <div class="drawer-content">
@@ -263,6 +264,8 @@ const openDeleteModal = () => {
           </li>
         </ul>
       </div>
+
+      <ChatBox />
     </div>
   </div>
 </template>
