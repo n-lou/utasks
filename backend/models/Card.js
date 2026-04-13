@@ -33,6 +33,10 @@ const cardSchema = new mongoose.Schema({
     type: String,
     required: true,
   },
+  position: {
+    type: Number,
+    required: true,
+  },
 })
 
 // Create the Card model based on the schema

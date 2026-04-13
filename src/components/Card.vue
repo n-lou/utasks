@@ -62,7 +62,7 @@ const handleUpdateDueDate = async () => {
 const handleUpdateCard = async () => {
   const response = await updateCard(card.value.id, card.value)
   if (response.success) {
-    toast.show('Card saved', 'success')
+    toast.show('Changes saved', 'success')
     await loadCard()
   } else {
     toast.show('An error occured. Please try again.', 'error')

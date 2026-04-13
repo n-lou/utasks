@@ -7,14 +7,14 @@ import crypto from 'crypto'
 export const createList = async (req, res) => {
   try {
     // Validate that the request body contains both name and userId
-    if (!req.body || !req.body.name || !req.body.boardId)
+    if (!req.body || !req.body.name || !req.body.boardId || req.body.position === undefined)
       return res.status(400).json({
         success: false,
         message: 'Name and boardId are required',
       })
 
-    // Extract the name and boardId from the request body
-    const { name, boardId } = req.body
+    // Extract the required fields from the request body
+    const { name, boardId, position } = req.body
 
     // Find the board in the database by ID
     const board = await Board.findOne({ id: boardId }).select('-_id -__v').exec()
@@ -27,6 +27,7 @@ export const createList = async (req, res) => {
       id: crypto.randomUUID(),
       name: name,
       boardId: boardId,
+      position: position,
     })
 
     // Save the new list to the database
@@ -40,6 +41,7 @@ export const createList = async (req, res) => {
         id: newList.id,
         name: newList.name,
         boardId: newList.boardId,
+        position: newList.position,
       },
     })
   } catch (error) {
@@ -90,11 +92,12 @@ export const updateList = async (req, res) => {
     // If the list does not exist, return an error response
     if (!list) return res.status(404).json({ message: 'List does not exist' })
 
-    // Extract the new name from the request body
-    const { name } = req.body
+    // Extract the new name and position from the request body
+    const { name, position } = req.body
 
-    // Update the list's name if they are provided in the request body
+    // Update the list's name and position if they are provided in the request body
     if (name) list.name = name
+    if (position !== undefined) list.position = position
 
     // Save the updated list to the database
     await list.save()
@@ -107,6 +110,7 @@ export const updateList = async (req, res) => {
         id: list.id,
         name: list.name,
         boardId: list.boardId,
+        position: list.position,
       },
     })
   } catch (error) {

@@ -5,15 +5,22 @@ import crypto from 'crypto'
 // Function to create a card for a user
 export const createCard = async (req, res) => {
   try {
-    // Validate that the request body contains both name and userId
-    if (!req.body || !req.body.title || !req.body.dueDate || !req.body.priority || !req.body.listId)
+    // Validate that the request body contains every required field for creating a card
+    if (
+      !req.body ||
+      !req.body.title ||
+      !req.body.dueDate ||
+      !req.body.priority ||
+      !req.body.listId ||
+      req.body.position === undefined
+    )
       return res.status(400).json({
         success: false,
-        message: 'Title, dueDate, priority and listId are required',
+        message: 'Title, dueDate, priority, position and listId are required',
       })
 
     // Extract the title, description, dueDate, priority and listId from the request body
-    const { title, description, dueDate, priority, listId } = req.body
+    const { title, description, dueDate, priority, listId, position } = req.body
 
     // Find the list in the database by ID
     const list = await List.findOne({ id: listId }).select('-_id -__v').exec()
@@ -30,6 +37,7 @@ export const createCard = async (req, res) => {
       priority: priority,
       isCompleted: false,
       listId: listId,
+      position: position,
     })
 
     // Save the new card to the database
@@ -47,6 +55,7 @@ export const createCard = async (req, res) => {
         priority: newCard.priority,
         completed: newCard.isCompleted,
         listId: newCard.listId,
+        position: newCard.position,
       },
     })
   } catch (error) {
@@ -98,7 +107,7 @@ export const updateCard = async (req, res) => {
     if (!card) return res.status(404).json({ message: 'Card does not exist' })
 
     // Extract the title, description, dueDate, priority and listId from the request body
-    const { title, description, dueDate, priority, isCompleted, listId } = req.body
+    const { title, description, dueDate, priority, isCompleted, listId, position } = req.body
 
     // Update the card's title, description, dueDate, priority and listId if they are provided in the request body
     if (title) card.title = title
@@ -107,6 +116,7 @@ export const updateCard = async (req, res) => {
     if (priority) card.priority = priority
     if (listId) card.listId = listId
     if (isCompleted !== undefined) card.isCompleted = isCompleted
+    if (position !== undefined) card.position = position
 
     // Save the updated card to the database
     await card.save()
@@ -123,6 +133,7 @@ export const updateCard = async (req, res) => {
         priority: card.priority,
         isCompleted: card.isCompleted,
         listId: card.listId,
+        position: card.position,
       },
     })
   } catch (error) {

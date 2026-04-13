@@ -16,6 +16,10 @@ const listSchema = new mongoose.Schema({
     type: String,
     required: true,
   },
+  position: {
+    type: Number,
+    required: true,
+  },
 })
 
 // Create the List model based on the schema

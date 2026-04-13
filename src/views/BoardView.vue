@@ -16,7 +16,7 @@ import {
   getBoard,
   deleteBoard,
 } from '@/services/boards.service.js'
-import { getBoardLists, createList, deleteList } from '@/services/lists.service.js'
+import { getBoardLists, createList, deleteList, updateList } from '@/services/lists.service.js'
 
 //Boards data
 const boards = ref()
@@ -56,6 +56,7 @@ const loadLists = async () => {
     const response = await getBoardLists(selectedBoard.value.id)
     if (response.success) {
       lists.value = response.data
+      lists.value.sort((a, b) => a.position - b.position)
     } else {
       toast.show('An error occured. Please try again.', 'error')
     }
@@ -84,6 +85,7 @@ const handleCreateList = async () => {
   const newList = {
     name: 'My new list',
     boardId: selectedBoard.value.id,
+    position: lists.value.length,
   }
   const response = await createList(newList)
   if (response.success) {
@@ -109,7 +111,8 @@ const handleDeleteList = async (id) => {
 const handleUpdateBoard = async () => {
   const response = await updateBoard(selectedBoard.value.id, selectedBoard.value)
   if (response.success) {
-    toast.show('Board saved', 'success')
+    await updateListPositions()
+    toast.show('Changes saved', 'success')
     await loadBoard()
   } else {
     toast.show('An error occured. Please try again.', 'error')
@@ -154,6 +157,20 @@ const handleDeleteBoard = async () => {
   }
 }
 
+//Function to update the position of the cards after drag and drop
+const updateListPositions = async () => {
+  for (let i = 0; i < lists.value.length; i++) {
+    lists.value[i].position = i
+    const response = await updateList(lists.value[i].id, lists.value[i])
+    if (response.success) {
+      toast.show('Changes saved', 'success')
+    } else {
+      toast.show('An error occured. Please try again.', 'error')
+    }
+  }
+}
+
+//Function to open the delete confirmation modal
 const openDeleteModal = () => {
   isModalOpen.value = true
 }

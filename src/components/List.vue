@@ -6,7 +6,7 @@ import Card from '@/components/Card.vue'
 import InputLabel from '@/components/InputLabel.vue'
 import ConfirmDeleteModal from '@/components/ConfirmDeleteModal.vue'
 
-import { getListCards, createCard, deleteCard } from '@/services/cards.service.js'
+import { getListCards, createCard, deleteCard, updateCard } from '@/services/cards.service.js'
 import { getList, updateList } from '@/services/lists.service.js'
 import { onMounted } from 'vue'
 import { toast } from '@/stores/toastStore'
@@ -36,6 +36,7 @@ const loadCards = async () => {
   const response = await getListCards(list.value.id)
   if (response.success) {
     cards.value = response.data
+    cards.value.sort((a, b) => a.position - b.position)
   } else {
     toast.show('An error occured. Please try again.', 'error')
   }
@@ -52,6 +53,7 @@ const handleAddCard = async () => {
     listId: list.value.id,
     dueDate: futureDate,
     priority: 1,
+    position: cards.value.length,
   }
 
   const response = await createCard(newCard)
@@ -84,7 +86,8 @@ const confirmDelete = () => {
 const handleUpdateList = async () => {
   const response = await updateList(list.value.id, list.value)
   if (response.success) {
-    toast.show('List saved', 'success')
+    await updateCardPositions()
+    toast.show('Changes saved', 'success')
     await loadList()
   } else {
     toast.show('An error occured. Please try again.', 'error')
@@ -129,6 +132,20 @@ const toggleSort = (field) => {
     })
   }
 }
+
+//Function to update the position of the cards after drag and drop
+const updateCardPositions = async () => {
+  for (let i = 0; i < cards.value.length; i++) {
+    cards.value[i].position = i
+    const response = await updateCard(cards.value[i].id, cards.value[i])
+    if (response.success) {
+      toast.show('Changes saved', 'success')
+    } else {
+      toast.show('An error occured. Please try again.', 'error')
+    }
+  }
+}
+
 //Function to open the delete confirmation modal
 const openDeleteModal = () => {
   isModalOpen.value = true

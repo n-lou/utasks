@@ -7,11 +7,13 @@ export async function createCard(card) {
     listId: card.listId,
     dueDate: card.dueDate,
     priority: card.priority,
+    position: card.position,
   }
   try {
     const response = await api.post('/cards', body)
     return response.data
-  } catch {
+  } catch (error) {
+    console.error('Error creating card:', error.response.data)
     return {
       success: false,
     }
@@ -37,6 +39,7 @@ export async function updateCard(cardId, card) {
     dueDate: card.dueDate,
     priority: card.priority,
     isCompleted: card.isCompleted,
+    position: card.position,
   }
   try {
     const response = await api.put(`/cards/${cardId}`, body)

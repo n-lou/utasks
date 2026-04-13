@@ -1,7 +1,7 @@
 import api from './api'
 
 export async function createList(list) {
-  const body = { name: list.name, boardId: list.boardId }
+  const body = { name: list.name, boardId: list.boardId, position: list.position }
   try {
     const response = await api.post('/lists', body)
     return response.data
@@ -24,7 +24,7 @@ export async function getList(listId) {
 }
 
 export async function updateList(listId, list) {
-  const body = { name: list.name, boardId: list.boardId }
+  const body = { name: list.name, boardId: list.boardId, position: list.position }
   try {
     const response = await api.put(`/lists/${listId}`, body)
     return response.data
