@@ -9,6 +9,7 @@ import ConfirmDeleteModal from '@/components/ConfirmDeleteModal.vue'
 import { getListCards, createCard, deleteCard } from '@/services/cards.service.js'
 import { getList, updateList } from '@/services/lists.service.js'
 import { onMounted } from 'vue'
+import { toast } from '@/stores/toastStore'
 
 //Component options
 const props = defineProps({
@@ -36,8 +37,7 @@ const loadCards = async () => {
   if (response.success) {
     cards.value = response.data
   } else {
-    //TODO: Show an error message in the UI
-    console.error('Error fetching list cards:', response.message)
+    toast.show('An error occured. Please try again.', 'error')
   }
 }
 
@@ -53,12 +53,13 @@ const handleAddCard = async () => {
     dueDate: futureDate,
     priority: 1,
   }
+
   const response = await createCard(newCard)
   if (response.success) {
+    toast.show('Card created successfully', 'success')
     await loadCards()
   } else {
-    //TODO: Show an error message in the UI
-    console.error('Error creating card:', response.message)
+    toast.show('An error occured. Please try again.', 'error')
   }
 }
 
@@ -66,10 +67,10 @@ const handleAddCard = async () => {
 const handleDeleteCard = async (id) => {
   const response = await deleteCard(id)
   if (response.success) {
+    toast.show('Card deleted successfully', 'success')
     await loadCards()
   } else {
-    //TODO: Show an error message in the UI
-    console.error('Error deleting list:', response.message)
+    toast.show('An error occured. Please try again.', 'error')
   }
 }
 
@@ -83,10 +84,10 @@ const confirmDelete = () => {
 const handleUpdateList = async () => {
   const response = await updateList(list.value.id, list.value)
   if (response.success) {
+    toast.show('List saved', 'success')
     await loadList()
   } else {
-    //TODO: Show an error message in the UI
-    console.error('Error creating card:', response.message)
+    toast.show('An error occured. Please try again.', 'error')
   }
 }
 
@@ -96,8 +97,7 @@ const loadList = async () => {
   if (response.success) {
     list.value = response.data
   } else {
-    //TODO: Show an error message in the UI
-    console.error('Error fetching list cards:', response.message)
+    toast.show('An error occured. Please try again.', 'error')
   }
 }
 

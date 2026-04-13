@@ -7,6 +7,7 @@ import { onMounted } from 'vue'
 import { userStore } from '@/stores/userStore.js'
 import { Trash, Menu } from 'lucide-vue-next'
 import ConfirmDeleteModal from '@/components/ConfirmDeleteModal.vue'
+import { toast } from '@/stores/toastStore.js'
 
 import {
   getUserBoards,
@@ -45,8 +46,7 @@ const loadUserBoards = async () => {
       if (!isInitiated) handleBoardSelection(boards.value[0])
     }
   } else {
-    //TODO: Show an error message in the UI
-    console.error('Error fetching user boards:', response.message)
+    toast.show('An error occured. Please try again.', 'error')
   }
 }
 
@@ -57,8 +57,7 @@ const loadLists = async () => {
     if (response.success) {
       lists.value = response.data
     } else {
-      //TODO: Show an error message in the UI
-      console.error('Error fetching board lists:', response.message)
+      toast.show('An error occured. Please try again.', 'error')
     }
   }
 }
@@ -72,11 +71,11 @@ const handleCreateBoard = async () => {
   }
   const response = await createBoard(newBoard)
   if (response.success) {
+    toast.show('Board created successfully', 'success')
     await loadUserBoards()
     handleBoardSelection(response.data)
   } else {
-    //TODO: Show an error message in the UI
-    console.error('Error creating board:', response.message)
+    toast.show('An error occured. Please try again.', 'error')
   }
 }
 
@@ -88,10 +87,10 @@ const handleCreateList = async () => {
   }
   const response = await createList(newList)
   if (response.success) {
+    toast.show('List created successfully', 'success')
     await loadLists()
   } else {
-    //TODO: Show an error message in the UI
-    console.error('Error creating list:', response.message)
+    toast.show('An error occured. Please try again.', 'error')
   }
 }
 
@@ -99,10 +98,10 @@ const handleCreateList = async () => {
 const handleDeleteList = async (id) => {
   const response = await deleteList(id)
   if (response.success) {
+    toast.show('List deleted successfully', 'success')
     await loadLists()
   } else {
-    //TODO: Show an error message in the UI
-    console.error('Error deleting list:', response.message)
+    toast.show('An error occured. Please try again.', 'error')
   }
 }
 
@@ -110,10 +109,10 @@ const handleDeleteList = async (id) => {
 const handleUpdateBoard = async () => {
   const response = await updateBoard(selectedBoard.value.id, selectedBoard.value)
   if (response.success) {
+    toast.show('Board saved', 'success')
     await loadBoard()
   } else {
-    //TODO: Show an error message in the UI
-    console.error('Error creating card:', response.message)
+    toast.show('An error occured. Please try again.', 'error')
   }
 }
 
@@ -123,8 +122,7 @@ const loadBoard = async () => {
   if (response.success) {
     handleBoardSelection(response.data)
   } else {
-    //TODO: Show an error message in the UI
-    console.error('Error fetching list cards:', response.message)
+    toast.show('An error occured. Please try again.', 'error')
   }
 }
 
@@ -141,6 +139,7 @@ const handleDeleteBoard = async () => {
   const response = await deleteBoard(selectedBoard.value.id)
   isModalOpen.value = false
   if (response.success) {
+    toast.show('Board deleted successfully', 'success')
     const deletedBoardIndex = boards.value.findIndex((board) => board.id === selectedBoard.value.id)
     await loadUserBoards()
     if (deletedBoardIndex === 0 && boards.value.length > 0) {
@@ -151,8 +150,7 @@ const handleDeleteBoard = async () => {
       selectedBoard.value = null
     }
   } else {
-    //TODO: Show an error message in the UI
-    console.error('Error deleting board:', response.message)
+    toast.show('An error occured. Please try again.', 'error')
   }
 }
 

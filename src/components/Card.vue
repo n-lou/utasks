@@ -4,6 +4,7 @@ import { ref } from 'vue'
 import { getCard, updateCard } from '@/services/cards.service.js'
 
 import ConfirmDeleteModal from '@/components/ConfirmDeleteModal.vue'
+import { toast } from '@/stores/toastStore'
 
 //Props definition
 const props = defineProps({
@@ -22,8 +23,7 @@ const loadCard = async () => {
   if (response.success) {
     card.value = response.data
   } else {
-    //TODO: Show an error message in the UI
-    console.error('Error fetching list cards:', response.message)
+    toast.show('An error occured. Please try again.', 'error')
   }
 }
 
@@ -62,10 +62,10 @@ const handleUpdateDueDate = async () => {
 const handleUpdateCard = async () => {
   const response = await updateCard(card.value.id, card.value)
   if (response.success) {
+    toast.show('Card saved', 'success')
     await loadCard()
   } else {
-    //TODO: Show an error message in the UI
-    console.error('Error creating card:', response.message)
+    toast.show('An error occured. Please try again.', 'error')
   }
 }
 
