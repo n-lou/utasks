@@ -137,6 +137,7 @@ const toggleSort = (field) => {
 const updateCardPositions = async () => {
   for (let i = 0; i < cards.value.length; i++) {
     cards.value[i].position = i
+    cards.value[i].listId = list.value.id
     const response = await updateCard(cards.value[i].id, cards.value[i])
     if (response.success) {
       toast.show('Changes saved', 'success')
@@ -225,7 +226,7 @@ const openDeleteModal = () => {
           :animation="300"
           item-key="id"
           class=""
-          @end="handleUpdateList"
+          @change="handleUpdateList"
         >
           <template #item="{ element: card }">
             <Card :card="card" :deleteCard="handleDeleteCard" />
