@@ -11,7 +11,7 @@ import { toast } from '@/stores/toastStore.js'
     leave-from-class="opacity-100"
     leave-to-class="opacity-0"
   >
-    <div v-if="toast.isVisible" class="toast toast-end toast-bottom z-[100]">
+    <div v-if="toast.isVisible" class="toast toast-center toast-top z-[100]">
       <div
         class="alert shadow-lg text-white"
         :class="toast.type === 'success' ? 'alert-success' : 'alert-error'"
